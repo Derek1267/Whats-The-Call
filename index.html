@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <title>What's the call? Design and animate sports plays</title>
+  <meta name="claude:search" content="A play designer and animated playbook for basketball, rugby, football, hockey and soccer. Drag players on a court, pitch, field or rink, draw cuts, passes, screens, kicks and routes, then press play to watch it run step by step. Defenders react by themselves, and there are 158 ready plays for attack and defence, sevens included. Coaches and captains can show each player only their own job, quiz them on it, print playbooks and wristband cards, plan practices and call plays on game day. Dark purple look. Also known as a coaching board, tactics board or whiteboard.">
+  <!-- Only the site's own files may run here, so nothing hidden in a play someone sends can. Text in plays is escaped as well. The sha256 code stands
+       for the one script further down in this file: change a letter there, and this needs the new code, which the browser's console then gives. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-ydN/TaKDTACoWZcJSrAqvF33IpjrgBqNdRXsV0mZs2I='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src data: blob:; font-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Draw a play, press play, and everyone sees their job. For basketball, rugby, football, hockey and soccer.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#1e1036">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="canonical" href="https://derek1267.github.io/Whats-The-Call/">
+  <meta property="og:site_name" content="What's the call?">
+  <meta property="og:locale" content="en_CA">
+  <meta property="og:title" content="What's the call?">
+  <meta property="og:description" content="Draw a play, press play, and everyone sees their job.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://derek1267.github.io/Whats-The-Call/">
+  <meta property="og:image" content="https://derek1267.github.io/Whats-The-Call/og.png">
+  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The What's the call? logo and name on dark purple">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="alternate icon" href="favicon.ico">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-title" content="What's the call?">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org", "@type": "WebApplication", "name": "What's the call?", "url": "https://derek1267.github.io/Whats-The-Call/", "image": "https://derek1267.github.io/Whats-The-Call/og.png",
+      "description": "Draw a play, press play, and everyone sees their job. For basketball, rugby, football, hockey and soccer.",
+      "applicationCategory": "SportsApplication", "operatingSystem": "Any", "browserRequirements": "Needs JavaScript", "inLanguage": "en-CA", "isAccessibleForFree": true, "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CAD" }
+    }
+  </script>
+  <!-- The order counts: the styles are asked for first, then what the script wants for a page other than the front page, then the rest. A script after the styles would wait for them. -->
+  <link rel="preload" href="styles.css" as="style">
+  <script>
+    // Runs before anything is drawn, so keep it small and plain. The front page only needs a few files, and the others wait their turn, unless the address opens
+    // something else: then the front page stays out of sight and they are asked for at once. A button someone presses early is pressed again later.
+    (page => {
+      const kept = k => { try { return JSON.parse(localStorage.getItem('whatsthecall.' + k)); } catch (e) { return null; } }, sport = kept('sport'), at = history.state && history.state.at;
+      const to = /^#(?:me=[^&]*&)?(play|roster)=|^#(plays|library|defence|mine|planner|quiz|playbook|roster|gameday|sample|basketball|rugby|football|hockey|soccer)$/.exec(location.hash);
+      window.rest = () => { // a play that someone sent comes with its link, so it does not wait for the library
+        window.rest = null; const sent = to && to[1], first = sent ? [sent === 'play' ? 'codes' : 'roster'] : /^(planner|quiz|playbook|roster|gameday)$/.test(to && to[2]) ? [to[2]] : ['browse'];
+        const library = sent && !/play=lib\./.test(location.hash) ? [] : ['basketball', 'rugby', 'football', 'hockey', 'soccer'].map(s => 'library/' + s);
+        for (const f of ['app', ...first, 'dropdown', 'morph', 'offline', 'plays', 'store', 'team', 'voice', ...library]) { const l = document.createElement('link'); l.rel = 'modulepreload'; l.href = `js/${f}.js`; document.head.append(l); }
+      };
+      if (to || (at && at !== 'home')) { page.classList.add('away'); window.rest(); } else if (sport && sport !== 'basketball') page.classList.add('other');
+      if (Object.keys(kept('plays') || {}).length) page.classList.add('back');
+      window.early = e => { const b = e.target.closest('[data-act], [data-on]'); if (!b || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); window.early.button = b; }; page.addEventListener('click', window.early);
+      for (const n of ['pointerdown', 'keydown', 'wheel', 'touchmove']) window.addEventListener(n, () => { window.used = true; }, { capture: true, passive: true, once: true }); // js/start.js asks if someone is using the page
+      // A browser that is too old for the site, or a site that arrived only in part: say so, rather than leave buttons that do nothing. The words are in index.html.
+      if (!window.CompressionStream || !window.CSS || !CSS.supports('container-type: inline-size')) page.classList.add('dated');
+      window.addEventListener('error', e => { if (e.target && e.target.id === 'start') { page.classList.remove('away', 'waiting'); page.classList.add('cut'); } }, true);
+    })(document.documentElement);
+  </script>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preload" href="fonts/ui-big-shoulders-display-800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/ui-figtree.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="modulepreload" href="js/start.js">
+  <link rel="modulepreload" href="js/board.js">
+  <link rel="modulepreload" href="js/defence.js">
+  <link rel="modulepreload" href="js/draw.js">
+  <link rel="modulepreload" href="js/engine.js">
+  <link rel="modulepreload" href="js/icons.js">
+  <link rel="modulepreload" href="js/make.js">
+  <link rel="modulepreload" href="js/setup.js">
+  <link rel="modulepreload" href="js/sports.js">
+  <link rel="modulepreload" href="js/util.js">
+  <link rel="modulepreload" href="js/library/first.js">
+  <link rel="modulepreload" href="js/sports/hockey.js">
+  <link rel="modulepreload" href="js/sports/soccer.js">
+</head>
+<body>
+  <a class="skip" href="#home">Skip to the page</a>
+  <header class="top">
+    <a class="brand" href="./" data-act="home" aria-label="What's the call? Front page"><img src="logo.svg" alt="" width="36" height="36"><span>What's the call?</span></a>
+    <nav class="nav" aria-label="Pages"><a href="#plays" data-act="go">Plays</a><a href="#planner" data-act="go">Practice planner</a><a href="#quiz" data-act="go">Quiz</a><a href="#playbook" data-act="go">Playbook</a><a href="#roster" data-act="go">Roster</a><a href="#gameday" data-act="go">Game day</a></nav>
+    <input class="on-edit" type="text" id="pname" aria-label="Play name" maxlength="60" autocomplete="off">
+    <div class="top-edit on-edit">
+      <button class="ib" data-act="undo" id="undo" aria-label="Undo" title="Undo"></button>
+      <button class="ib" data-act="redo" id="redo" aria-label="Redo" title="Redo"></button>
+    </div>
+    <div class="top-right">
+      <button class="btn quiet" data-act="plays">My plays</button>
+      <button class="btn quiet" data-act="menu" aria-haspopup="dialog">Menu</button>
+      <button class="btn quiet on-edit" data-act="send" aria-label="Share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 12v7h14v-7"/></svg>Share</button>
+      <button class="btn gold on-edit" data-act="show" aria-label="Show the team"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v12H3zM8 21h8M12 17v4"/><path d="M10.500 8.500v5l4-2.500z" fill="currentColor"/></svg>Show<span class="long"> the team</span></button>
+    </div>
+  </header>
+  <noscript><p class="nojs">This site draws and runs plays with JavaScript, and it is turned off in this browser. Turn it on to use the site.</p></noscript>
+  <p class="nojs n-dated" role="alert">This browser is too old to run all of this site. Update it, or open the site on another device.</p>
+  <p class="nojs n-cut" role="alert">Part of the site did not load. Check your connection, then reload the page.</p>
+  <!-- The front page. It is written out here, so it shows before any code has arrived. js/start.js runs the board, and draws the pictures further down. -->
+  <main id="home">
+    <section class="hero"><div class="wrap">
+      <div class="pitch-in">
+        <h1>What's <span>the call?</span></h1>
+        <p class="lede">Draw a play, press play, and everyone sees their job.</p>
+        <div class="acts"><a class="btn gold tall" href="#plays" data-act="go">Design a play</a><a class="btn quiet tall new" href="#library" data-act="go">Browse the plays</a><a class="btn quiet tall back" href="#mine" data-act="go">Open my plays</a></div>
+        <p class="free">Free. No account. Nothing to install.</p>
+      </div>
+      <div class="live">
+        <!-- The first picture of the first play, until js/board.js draws the real one. -->
+        <div id="stage"><svg class="field still" viewBox="-.9 -1.9 16.8 14.3" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Pick and roll">
+<path d="M0 0h15v28H0z" fill="#291950"/><path d="M.469 0v28M2.344 0v28M4.219 0v28M6.094 0v28M7.969 0v28M9.844 0v28M11.719 0v28M13.594 0v28" stroke="#2f1d5b" stroke-width=".9375"/>
+<g fill="none" stroke="#b9a8e6" stroke-width=".07"><path d="M5.05 0h4.9v5.8h-4.9z" fill="#452a86"/><path d="M5.7 5.8a1.8 1.8 0 0 0 3.6 0M.9 0v2.99a6.75 6.75 0 0 0 13.2 0V0"/>
+<path d="M6.225 1.2v.375a1.275 1.275 0 0 0 2.55 0V1.2M5.02 1.775h-.12m5.08 0h.12M5.02 2.625h-.12m5.08 0h.12M5.02 3.025h-.12m5.08 0h.12M5.02 3.875h-.12m5.08 0h.12M5.02 4.725h-.12m5.08 0h.12M0 8.3h-.15m15.15 0h.15" stroke-width=".05"/>
+<path d="M6.6 1.2h1.8" stroke-width=".1"/><circle cx="7.5" cy="1.575" r=".23" stroke="#f5b400" stroke-width=".09"/><circle cx="7.5" cy="14" r="1.8" fill="#452a86"/><path d="M0 0h15v28H0z" stroke-width=".09"/></g>
+<g class="lines faint" fill="none" stroke="#fff" stroke-width=".13" stroke-linecap="round" stroke-linejoin="round"><path d="M10.24 3.78 9 9M13.78 5.91l.38-3.4"/><path d="m8.4 8.86 1.2.28" stroke-width=".195"/><path d="m14.21 2.11.25.62-.3-.19-.34.12z" fill="#fff" stroke="none"/>
+<g opacity=".7"><path d="m9.09 3.12-.17 3.47M12.53 5l-.11-2.09" stroke="#ff6b7d"/><path d="m8.9 6.99-.3-.6.32.17.33-.14zM12.39 2.51l.36.57-.33-.14-.31.17z" fill="#ff6b7d" stroke="none"/></g></g>
+<g stroke="#1e1036" stroke-width=".087">
+<g transform="translate(7.5 8.75)"><g class="in"><rect x="-.57" y="-.57" width="1.14" height="1.14" rx=".26" fill="#ff6b7d"/><text y=".26">1</text></g></g>
+<g transform="translate(12.57 5.69)"><g class="in"><rect x="-.57" y="-.57" width="1.14" height="1.14" rx=".26" fill="#ff6b7d"/><text y=".26">2</text></g></g>
+<g transform="translate(2.43 5.69)"><g class="in"><rect x="-.57" y="-.57" width="1.14" height="1.14" rx=".26" fill="#ff6b7d"/><text y=".26">3</text></g></g>
+<g transform="translate(2.25 1.67)"><g class="in"><rect x="-.57" y="-.57" width="1.14" height="1.14" rx=".26" fill="#ff6b7d"/><text y=".26">4</text></g></g>
+<g transform="translate(9.12 2.43)"><g class="in"><rect x="-.57" y="-.57" width="1.14" height="1.14" rx=".26" fill="#ff6b7d"/><text y=".26">5</text></g></g>
+<g transform="translate(7.5 10.2)"><g class="in"><circle r=".62" fill="#fff"/><text y=".26">1</text></g></g>
+<g transform="translate(13.7 6.6)"><g class="in"><circle r=".62" fill="#fff"/><text y=".26">2</text></g></g>
+<g transform="translate(1.3 6.6)"><g class="in"><circle r=".62" fill="#fff"/><text y=".26">3</text></g></g>
+<g transform="translate(.8 1.7)"><g class="in"><circle r=".62" fill="#fff"/><text y=".26">4</text></g></g>
+<g transform="translate(10.4 3.1)"><g class="in"><circle r=".62" fill="#fff"/><text y=".26">5</text></g></g>
+<g transform="translate(8.07 9.63)"><g class="in"><circle r=".3" fill="#f5b400" stroke-width=".066"/><path d="M-.3 0h.6M0-.3v.6" stroke-width=".042"/></g></g></g>
+</svg></div>
+        <div class="ask">
+          <div class="askt"><p id="askhead"><b>Pick and roll</b><span>You are 1, the point guard.</span></p><p id="asksay">5 comes up and sets the screen on 1's defender.</p></div>
+          <div class="answers" role="group" aria-label="Your call"><button class="btn" data-on="answer" data-v="0" aria-disabled="true"><i></i><span>Pass to 5</span></button><button class="btn" data-on="answer" data-v="1" aria-disabled="true"><i></i><span>Keep it</span></button></div>
+          <i id="clock"></i>
+        </div>
+        <div class="under"><div class="sportbox"><div class="seg sports" role="group" aria-label="Sport">
+            <button data-on="sport" data-v="basketball" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.700 5.600c3.500 3.600 3.500 9.200 0 12.800M18.300 5.600c-3.500 3.600-3.500 9.200 0 12.800"/></svg><span>Basketball</span></button>
+            <button data-on="sport" data-v="rugby" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="rotate(-35 12 12)"><ellipse cx="12" cy="12" rx="10.200" ry="6.500"/><path d="M2.700 9.700c5.200 1.900 13.400 1.900 18.600 0M2.700 14.300c5.200-1.900 13.400-1.900 18.600 0"/></g></svg><span>Rugby</span></button>
+            <button data-on="sport" data-v="football" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="rotate(-35 12 12)"><path d="M1.600 12C5 6.700 8.600 5.300 12 5.300S19 6.700 22.400 12C19 17.300 15.400 18.700 12 18.700S5 17.300 1.600 12z"/><path d="M8 12h8M9.600 10.200v3.600M12 10.200v3.600M14.400 10.200v3.600"/></g></svg><span>Football</span></button>
+            <button data-on="sport" data-v="hockey" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.600 2.800 10.400 16.900c-.4 1.200-1.500 2-2.800 2H3.200" stroke-width="2.600"/><ellipse cx="18" cy="18.400" rx="3.600" ry="1.700" fill="currentColor"/></svg><span>Hockey</span></button>
+            <button data-on="sport" data-v="soccer" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8.300l3.500 2.600-1.300 4.100H9.800l-1.300-4.100z" fill="currentColor"/><path d="M12 8.300V3.200M15.500 10.900l4.900-1.600M14.200 15l3 4.200M9.800 15l-3 4.200M8.500 10.900 3.600 9.300"/></svg><span>Soccer</span></button>
+          </div></div><button class="ib" data-on="hold" aria-label="Pause"></button></div>
+        <p class="sr" role="status" id="heard"></p>
+      </div>
+    </div></section>
+    <section class="part wrap"><h2>One play, three ways to see it</h2>
+      <div class="ways">
+        <div><div class="way"><div id="way1"></div><div class="waybar" id="waytools" aria-hidden="true"></div></div><h3>You draw it</h3><p>Start from a formation, then drag the lines. Where a line ends is where that player starts the next step.</p></div>
+        <div><div class="way"><div id="way2"></div><div class="waybar" aria-hidden="true"><i class="wplay"></i><i class="wline"><i></i></i></div></div><h3>The team watches it</h3><p>Press play and it runs, at full speed or walking pace. Record your voice on any step and they hear you explain it.</p></div>
+        <div><div class="way"><div id="way3"></div><div class="waybar" id="wayjob" aria-hidden="true"></div></div><h3>Each player sees their own job</h3><p>They tap their number and the rest steps back, so there is one clear thing to do.</p></div>
+      </div>
+    </section>
+    <section class="both"><div class="wrap">
+      <div class="botht"><h2>The defence plays too</h2>
+        <p>Defenders react to the ball by themselves. They press, help, drift and cover like they do in a game, so you find out if your play really works.</p>
+        <p>Or put your own team on defence, and draw the plays that stop the other side.</p>
+        <a class="btn quiet" href="#defence" data-act="go">See the defensive plays</a></div>
+      <div class="bothb"><div class="seg" role="group" aria-label="Your team is on"><button data-on="side" data-v="o" aria-pressed="true">Your team attacks</button><button data-on="side" data-v="d" aria-pressed="false">Your team defends</button></div>
+        <div id="duel"></div><div class="duelt"><b id="duelname">Hands to the edge</b><p id="duelsay">9 passes to 10. Everyone outside stays deep.</p></div></div>
+    </div></section>
+    <section class="part wrap"><h2>158 plays, ready to run</h2><p class="sub">Popular plays for amateur and junior teams, explained in plain words. Use one as it is, or change it until it is yours.</p>
+      <div class="fields">
+        <a href="#basketball" data-act="go"><span class="pic" data-field="basketball"></span><b>Basketball</b><span>31 plays</span><small>Against man, zone or press</small></a>
+        <a href="#rugby" data-act="go"><span class="pic" data-field="rugby"></span><b>Rugby</b><span>37 plays</span><small>Fifteens and sevens</small></a>
+        <a href="#football" data-act="go"><span class="pic" data-field="football"></span><b>Football</b><span>33 plays</span><small>11 a side, 7 on 7 and flag</small></a>
+        <a href="#hockey" data-act="go"><span class="pic" data-field="hockey"></span><b>Hockey</b><span>29 plays</span><small>Breakouts to power plays</small></a>
+        <a href="#soccer" data-act="go"><span class="pic" data-field="soccer"></span><b>Soccer</b><span>28 plays</span><small>11 a side and small-sided</small></a>
+      </div>
+    </section>
+    <section class="part wrap"><h2>A week with your plays</h2>
+      <ol class="week">
+        <li><svg viewBox="0 0 240 148" aria-hidden="true"><path class="l" d="M34 140V88a86 86 0 0 1 172 0v52M92 140v-44h56v44"/><path class="w" d="M74 84c14-44 62-54 96-28"/><path class="w" d="m156 40 15 17-22 5"/><rect class="r" x="98" y="82" width="26" height="26" rx="7"/><circle class="e" cx="66" cy="100" r="14"/><circle class="g" cx="113" cy="46" r="7"/></svg><p>Monday</p><h3>Draw it</h3><span>Start from a formation, drag the lines, press play.</span><a class="lk" href="#plays" data-act="go">Design a play</a></li>
+        <li><svg viewBox="0 0 240 148" aria-hidden="true"><path class="t" d="M36 30h24M36 58h24M36 86h24M36 114h24"/><rect class="b" x="76" y="20" width="84" height="20" rx="6"/><rect class="g" x="76" y="48" width="128" height="20" rx="6"/><rect class="b" x="76" y="76" width="106" height="20" rx="6"/><rect class="b" x="76" y="104" width="62" height="20" rx="6"/></svg><p>Tuesday</p><h3>Practise it</h3><span>Build a timed practice around it. The clock runs itself.</span><a class="lk" href="#planner" data-act="go">Practice planner</a></li>
+        <li><svg viewBox="0 0 240 148" aria-hidden="true"><path class="a" d="M50 22h140a14 14 0 0 1 14 14v60a14 14 0 0 1-14 14H84l-26 20v-20h-8a14 14 0 0 1-14-14V36a14 14 0 0 1 14-14z"/><path class="w" d="M80 82c16-30 40-38 66-32"/><path class="w" d="m134 38 14 12-16 9"/><circle class="e" cx="72" cy="90" r="11"/><circle class="b" cx="172" cy="84" r="11"/><circle class="g" cx="196" cy="110" r="15"/><path class="n" d="m189 110 5 5 9-10"/></svg><p>Wednesday</p><h3>Send it</h3><span>By link, QR code or video. Everyone opens their own job.</span><a class="lk" href="#sample" data-act="go">See what they get</a></li>
+        <li><svg viewBox="0 0 240 148" aria-hidden="true"><path class="l" d="M20 118h200M20 26h200M120 26v92"/><circle class="l" cx="120" cy="72" r="26"/><circle class="e" cx="62" cy="92" r="14"/><path class="w dash" d="M82 84c18-10 40-24 64-28"/><circle class="q" cx="170" cy="54" r="22"/><path class="gs" d="M164 49a6.500 6.500 0 1 1 9.500 5.800c-2.500 1.400-3.500 2.700-3.500 5M170 66h.01"/></svg><p>Thursday</p><h3>Test it</h3><span>Where do you go next? The quiz shows who knows.</span><a class="lk" href="#quiz" data-act="go">Quiz</a></li>
+        <li><svg viewBox="0 0 240 148" aria-hidden="true"><path class="b" d="M14 44h212v56H14z"/><path class="d" d="M14 54h212M14 90h212"/><rect class="e" x="62" y="26" width="116" height="92" rx="8"/><path class="p" d="M74 44h40M74 62h40M74 98h40M126 44h40M126 62h40M126 80h40M126 98h40"/><path class="gs" d="M74 80h40"/></svg><p>Friday</p><h3>Print it</h3><span>Playbook pages, and cards that fit a wristband.</span><a class="lk" href="#playbook" data-act="go">Playbook</a></li>
+        <li><svg viewBox="0 0 240 148" aria-hidden="true"><rect class="a" x="26" y="22" width="88" height="46" rx="10"/><rect class="g" x="126" y="22" width="88" height="46" rx="10"/><rect class="a" x="26" y="80" width="88" height="46" rx="10"/><rect class="a" x="126" y="80" width="88" height="46" rx="10"/><path class="t" d="M62 45h36M62 103h36M162 103h36"/><path class="n" d="M162 45h36"/><circle class="b" cx="45" cy="45" r="9"/><circle class="nf" cx="145" cy="45" r="9"/><circle class="b" cx="45" cy="103" r="9"/><circle class="b" cx="145" cy="103" r="9"/></svg><p>Saturday</p><h3>Call it</h3><span>One big button for every situation, on the sideline.</span><a class="lk" href="#gameday" data-act="go">Game day</a></li>
+      </ol>
+    </section>
+    <section class="last"><div class="wrap"><h2>Your turn.</h2><a class="btn gold tall" href="#plays" data-act="go">Design a play</a></div></section>
+  </main>
+  <main id="editor" hidden>
+    <h1 class="sr">Play editor</h1>
+    <nav id="tools" aria-label="Drawing tools"></nav>
+    <section id="middle" aria-label="Board">
+      <div id="bar"></div>
+      <div id="board"></div>
+      <div id="transport"></div>
+      <div id="steps"></div>
+    </section>
+    <section id="side" aria-label="Details"><h2 class="sr">Details</h2><div id="tabs" class="seg"></div><div id="panel"></div></section>
+  </main>
+  <main id="show" class="stage" hidden></main>
+  <main id="page" hidden></main>
+  <footer class="foot"><div class="wrap"><img src="logo.svg" alt="" width="36" height="36"><nav aria-label="Pages, again"><a href="#plays" data-act="go">Plays</a><a href="#planner" data-act="go">Practice planner</a><a href="#quiz" data-act="go">Quiz</a><a href="#playbook" data-act="go">Playbook</a><a href="#roster" data-act="go">Roster</a><a href="#gameday" data-act="go">Game day</a></nav><p>Your plays stay in this browser until you share one.</p></div></footer>
+  <dialog id="dlg" aria-labelledby="dlg-title"></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script type="module" id="start" src="js/start.js"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <title>Page not found | What's the call?</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#1e1036">
+  <!-- GitHub Pages shows this for any wrong address, so every path here starts from the site's own folder. -->
+  <link rel="icon" type="image/svg+xml" href="/Whats-The-Call/logo.svg">
+  <style>
+    @font-face { font-family: "Big Shoulders Display"; font-weight: 800; src: url(/Whats-The-Call/fonts/ui-big-shoulders-display-800.woff2) format("woff2"); font-display: swap; }
+    @font-face { font-family: Figtree; font-weight: 400 700; src: url(/Whats-The-Call/fonts/ui-figtree.woff2) format("woff2"); font-display: swap; }
+    body { margin: 0; min-height: 100vh; min-height: 100dvh; box-sizing: border-box; padding: 20px; display: grid; place-content: center; justify-items: center; text-align: center; background: #160d2b; color: #f1edfa; font: 400 17px/1.5 Figtree, system-ui, sans-serif; color-scheme: dark; }
+    svg { width: min(420px, 86vw, 52vh); height: auto; }
+    h1 { margin: 26px 0 8px; font: 800 clamp(44px, 11vw, 68px)/1 "Big Shoulders Display", "Arial Narrow", sans-serif; }
+    p { margin: 0 0 26px; max-width: 420px; color: #cfc4ea; text-wrap: balance; }
+    a { display: inline-flex; align-items: center; height: 52px; padding: 0 28px; border-radius: 8px; background: #f5b400; color: #1e1036; font-weight: 700; text-decoration: none; }
+    a:hover { background: #ffc42b; } a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <!-- A pass that went over the sideline -->
+  <svg viewBox="0 0 420 220" aria-hidden="true">
+    <rect width="300" height="220" rx="14" fill="#291950"/><path d="M50 0h50v220H50zM150 0h50v220h-50zM250 0h36a14 14 0 0 1 14 14v192a14 14 0 0 1-14 14h-36z" fill="#2f1d5b"/><path d="M300 6v208" stroke="#b9a8e6" stroke-width="4" stroke-linecap="round"/>
+    <path d="M96 158C150 92 236 58 346 62" fill="none" stroke="#f5b400" stroke-width="6" stroke-dasharray="16 12" stroke-linecap="round"/>
+    <circle cx="78" cy="172" r="26" fill="#fff"/><text x="78" y="182" text-anchor="middle" font-family="Figtree, system-ui, sans-serif" font-weight="700" font-size="28" fill="#1e1036">4</text>
+    <rect x="196" y="116" width="48" height="48" rx="11" fill="#ff6b7d"/><text x="220" y="150" text-anchor="middle" font-family="Figtree, system-ui, sans-serif" font-weight="700" font-size="28" fill="#1e1036">4</text>
+    <circle cx="374" cy="64" r="17" fill="#f5b400" stroke="#1e1036" stroke-width="3"/><path d="M357 64h34M374 47v34" stroke="#1e1036" stroke-width="3"/>
+  </svg>
+  <h1>Out of bounds</h1>
+  <p>There is no page at this address. If someone sent you a play, ask them for the link again.</p>
+  <a id="home" href="/Whats-The-Call/">Go to the front page</a>
+  <script>
+    // The site's folder is the first part of the address on github.io, and there is none on a domain of its own. Someone who typed /quiz means #quiz.
+    (function () {
+      var parts = location.pathname.split('/').filter(Boolean), root = /\.github\.io$/.test(location.hostname) ? '/' + parts[0] + '/' : '/', page = (parts[parts.length - 1] || '').toLowerCase();
+      if (/\.github\.io$|\.[a-z]+$/.test(location.hostname)) document.getElementById('home').href = root;
+      if (/^(plays|library|defence|mine|planner|quiz|playbook|roster|gameday|sample|basketball|rugby|football|hockey|soccer)$/.test(page)) location.replace(root + '#' + page);
+    })();
+  </script>
+</body>
+</html>
